@@ -1,0 +1,906 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+
+    font-family: 'system-ui', -apple-system, sans-serif;
+    color: white;
+    /* Mobil Optimizasyonları */
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#snowfield {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+    /* Etkileşimi engelle, performansı artır */
+}
+
+.container {
+    position: relative;
+    z-index: 2;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+}
+
+/* SVG Kar Tanesi Stilleri */
+#snowflake {
+    width: 220px;
+    height: 220px;
+    overflow: visible;
+    /* Hafif bir 2.5D derinlik parlaması */
+    filter: drop-shadow(0 0 15px rgba(160, 196, 255, 0.3));
+}
+
+.snow-path {
+    fill: none;
+    stroke: #ffffff;
+    /* Animasyon öncesi saf beyaz */
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.snow-crystal {
+    fill: transparent;
+    stroke: #ffffff;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    opacity: 0;
+    /* JS ile açılacak */
+}
+
+/* Metin Stilleri */
+#message {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 300;
+    letter-spacing: 2px;
+    opacity: 0;
+    transform: translateY(30px);
+    /* Aşağıdan gelme payı */
+    text-shadow: 0 0 20px rgba(200, 182, 255, 0.5);
+}
+
+#message span {
+    font-size: 1.3rem;
+    font-weight: 400;
+    opacity: 0.9;
+    /* Yazıya zarif bir gradient */
+    background: linear-gradient(45deg, #a0c4ff, #c8b6ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+    margin-top: 10px;
+}
+
+/* Önceki CSS kodlarına dokunma, şunları güncelle/ekle: */
+
+body {
+    background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+    overflow-x: hidden;
+    /* Sadece X eksenini gizle, Y kaydırılabilir olsun */
+    font-family: 'system-ui', -apple-system, sans-serif;
+    color: white;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#snowfield {
+    position: fixed;
+    /* Kaydırırken hep ekranda kalsın */
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Etrafı kar kaplama efekti (Vignette) */
+.frost-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle, transparent 40%, rgba(255, 255, 255, 0.4) 100%);
+    opacity: 0;
+    /* JS ile artırılacak */
+    z-index: 2;
+    pointer-events: none;
+}
+
+.scroll-container {
+    position: relative;
+    z-index: 3;
+}
+
+.hero-section {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+}
+
+/* Hikaye Bölümü */
+.story-section {
+    width: 100vw;
+    min-height: 150vh;
+    /* Kaydırma alanı yaratmak için uzun */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 10vh;
+    padding-bottom: 20vh;
+    gap: 30vh;
+    /* Cümleler arası geniş boşluk */
+}
+
+.story-text {
+    width: 85%;
+    max-width: 600px;
+    text-align: center;
+    font-size: 1.4rem;
+    font-weight: 300;
+    line-height: 1.6;
+    opacity: 0;
+    /* ScrollTrigger ile belirecek */
+    transform: translateY(50px);
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.story-text.highlight {
+    font-size: 1.6rem;
+    font-weight: 400;
+    color: #c8b6ff;
+    text-shadow: 0 0 15px rgba(200, 182, 255, 0.4);
+}
+
+/* Mevcut kodlarının en altına ekle */
+
+.warm-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    /* Alttan yukarı vuran sıcak, umut verici bir ateş tonu */
+    background: radial-gradient(circle at center bottom, rgba(255, 100, 0, 0.4) 0%, rgba(26, 26, 46, 0) 80%);
+    opacity: 0;
+    /* JavaScript ile scroll edildikçe açılacak */
+    z-index: 3;
+    pointer-events: none;
+}
+
+.lantern-wrapper {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 10vh;
+    opacity: 0;
+    /* Önceki metinler gibi kaydırdıkça gelecek */
+}
+
+/* Dokun İkonu Animasyonu */
+.touch-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #ffb347;
+    font-size: 1.2rem;
+    font-weight: 400;
+    text-shadow: 0 0 10px rgba(255, 179, 71, 0.5);
+    animation: pulse 2s infinite ease-in-out;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 1;
+        text-shadow: 0 0 15px #ffb347;
+    }
+}
+
+.lantern-svg {
+    width: 120px;
+    height: 160px;
+    /* Fenerin etrafındaki doğal parazitli ışık yayılımı */
+    filter: drop-shadow(0 0 30px rgba(255, 120, 0, 0.8));
+    transition: transform 0.1s;
+}
+
+/* Tıklandığında ekrana fırlayacak olan klon fenerlerin class'ı */
+.flying-lantern {
+    position: fixed;
+    pointer-events: none;
+    /* Uçanlara tekrar tıklanamaz */
+    z-index: 10;
+    /* Her şeyin üstünde uçar */
+    width: 120px;
+    height: 160px;
+    filter: drop-shadow(0 0 25px rgba(255, 140, 0, 0.9));
+}
+
+/* ========================================== */
+/* KÖTÜ ENERJİ PATLATMACA BÖLÜMÜ              */
+/* ========================================== */
+.balloon-section {
+    width: 100vw;
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 15vh;
+    overflow: hidden;
+    /* Dışarı taşan balonları gizle */
+    z-index: 4;
+}
+
+.balloon-title {
+    font-size: 1.8rem;
+    font-weight: 300;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    opacity: 0;
+    /* ScrollTrigger ile belirecek */
+    transform: translateY(30px);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* Asık suratlı kötü enerji balonları */
+.bad-balloon {
+    position: absolute;
+    font-size: 3.5rem;
+    /* Dokunması kolay büyük emojiler */
+    cursor: pointer;
+    user-select: none;
+    /* Hastalığı/solukluğu temsil eden filtreler */
+    filter: grayscale(0.6) opacity(0.9) drop-shadow(0 10px 15px rgba(0, 0, 0, 0.3));
+    transition: transform 0.1s;
+    z-index: 4;
+}
+
+/* Tıklanma anında ezilme hissi */
+.bad-balloon:active {
+    transform: scale(0.8);
+}
+
+/* Patlayıp etrafa saçılan güzel enerjiler (Kalpler, kar taneleri) */
+.good-energy {
+    position: absolute;
+    font-size: 2rem;
+    pointer-events: none;
+    user-select: none;
+    z-index: 5;
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.6));
+}
+
+/* Balon iyileştiğinde (dönüştüğünde) alacağı stil */
+.bad-balloon.healed {
+    filter: grayscale(0) drop-shadow(0 0 20px rgba(255, 255, 255, 0.9));
+    pointer-events: none;
+    /* Dönüşene bir daha tıklanmasın */
+    z-index: 6;
+    /* Diğerlerinin üstüne çıksın */
+}
+
+/* Ufak parıltılar için */
+.tiny-sparkle {
+    position: absolute;
+    font-size: 1.2rem;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.balloon-title {
+    font-size: 1.6rem;
+    font-weight: 300;
+    text-align: center;
+    /* Yazıyı tam ortaladık */
+    width: 90%;
+    /* Kenarlardan taşmaması için */
+    margin: 0 auto;
+    line-height: 1.5;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+    opacity: 0;
+    transform: translateY(30px);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* ========================================== */
+/* BUZLU CAM (KAZI-KAZAN) BÖLÜMÜ              */
+/* ========================================== */
+.frost-glass-section {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    position: relative;
+    z-index: 4;
+    padding: 2rem;
+}
+
+.glass-title {
+    font-size: 1.3rem;
+    font-weight: 300;
+    text-align: center;
+    color: #a0c4ff;
+    text-shadow: 0 0 10px rgba(160, 196, 255, 0.4);
+    opacity: 0;
+    /* JS ile sayfaya inince belirecek */
+    transform: translateY(30px);
+}
+
+.scratch-container {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    height: 250px;
+    border-radius: 20px;
+    overflow: hidden;
+    /* Harika bir premium cam modellemesi */
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    opacity: 0;
+    /* JS ile sayfaya inince belirecek */
+    transform: translateY(30px);
+    /* Kazırken sayfanın aşağı kaymasını engellemek için altın kural: */
+    touch-action: none;
+}
+
+.secret-message {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1a1a2e 0%, #29294a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    z-index: 1;
+}
+
+.secret-message p {
+    font-size: 1.15rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: #f8f9fa;
+    text-shadow: 0 0 15px rgba(200, 182, 255, 0.5);
+}
+
+#frost-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    cursor: grab;
+}
+
+#frost-canvas:active {
+    cursor: grabbing;
+}
+
+.scratch-container {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    height: 250px;
+    border-radius: 15px;
+    overflow: hidden;
+    /* Gerçekçi kalın buz kenarı ve ışık kırılması */
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7),
+        inset 0 0 20px rgba(255, 255, 255, 0.4),
+        inset 0 0 2px rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    opacity: 0;
+    transform: translateY(30px);
+    touch-action: none;
+}
+
+.secret-message {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Yazının olduğu arka plan daha derin, koyu ve şık bir buz/gece mavisi */
+    background: radial-gradient(circle at center, #1a2a40 0%, #0d1522 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+    z-index: 1;
+}
+
+.secret-message p {
+    font-size: 1.15rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: #e6f0fa;
+    /* Saf beyaz yerine hafif buzlu beyaz */
+    text-shadow: 0 0 15px rgba(160, 196, 255, 0.6);
+}
+
+/* ========================================== */
+/* FİNAL EKRANI (KALP VE PATLAMA)             */
+/* ========================================== */
+.heart-section {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 5;
+    padding-bottom: 10vh;
+    /* En altta biraz boşluk */
+}
+
+.heart-title {
+    font-size: 1.3rem;
+    font-weight: 300;
+    color: #e6f0fa;
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.heart-container {
+    position: relative;
+    width: 110px;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    /* Basılı tutarken sayfanın kaymasını/yakınlaşmasını engellemek için */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.heart-svg {
+    width: 100%;
+    height: 100%;
+    fill: #ff4757;
+    /* Tatlı bir kırmızı */
+    filter: drop-shadow(0 0 20px rgba(255, 71, 87, 0.5));
+}
+
+/* Kendi Halinde Atan Nabız (Idle) Animasyonu */
+@keyframes idleHeart {
+
+    0%,
+    100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 20px rgba(255, 71, 87, 0.5));
+    }
+
+    15% {
+        transform: scale(1.15);
+        filter: drop-shadow(0 0 30px rgba(255, 71, 87, 0.8));
+    }
+
+    30% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 20px rgba(255, 71, 87, 0.5));
+    }
+
+    45% {
+        transform: scale(1.15);
+        filter: drop-shadow(0 0 30px rgba(255, 71, 87, 0.8));
+    }
+
+    60% {
+        transform: scale(1);
+    }
+}
+
+.idle-beat {
+    animation: idleHeart 1.8s infinite ease-in-out;
+}
+
+.heart-warning {
+    position: absolute;
+    width: 250px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: white;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    /* Yazıya tıklanmasın, altındaki kalbe bassın */
+    opacity: 0;
+    z-index: 10;
+}
+
+/* Kalp Patlayınca Gelecek Pembe Kapanış Ekranı */
+.explosion-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle at center, #ff9a9e 0%, #fecfef 100%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.explosion-screen.active {
+    pointer-events: all;
+}
+
+.explosion-content p {
+    font-size: 1.6rem;
+    color: #d63031;
+    font-weight: 500;
+    text-align: center;
+    padding: 2rem;
+    line-height: 1.6;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+}
+
+/* ========================================== */
+/* FİNAL EKRANI (KALP VE PATLAMA)             */
+/* ========================================== */
+.heart-section {
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 5;
+}
+
+.heart-title {
+    font-size: 1.3rem;
+    font-weight: 300;
+    color: #e6f0fa;
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.heart-container {
+    position: relative;
+    width: 120px;
+    /* Kalbi biraz büyüttük */
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.heart-svg {
+    width: 100%;
+    height: 100%;
+    fill: #ff4757;
+    filter: drop-shadow(0 0 20px rgba(255, 71, 87, 0.6));
+    /* SVG'nin kendi merkezi etrafında büyümesi için */
+    transform-origin: center center;
+}
+
+@keyframes idleHeart {
+
+    0%,
+    100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 20px rgba(255, 71, 87, 0.6));
+    }
+
+    15% {
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 35px rgba(255, 71, 87, 0.9));
+    }
+
+    30% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 20px rgba(255, 71, 87, 0.6));
+    }
+
+    45% {
+        transform: scale(1.1);
+        filter: drop-shadow(0 0 35px rgba(255, 71, 87, 0.9));
+    }
+
+    60% {
+        transform: scale(1);
+    }
+}
+
+.idle-beat {
+    animation: idleHeart 1.8s infinite ease-in-out;
+}
+
+/* YAZIYI KALBİN TAM İÇİNE ÇİVİLİYORUZ */
+.heart-warning {
+    position: absolute;
+    top: 45%;
+    /* Kalbin şişkin orta kısmına hizalı */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    /* Kalbin dışına taşmaz */
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: white;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 10;
+    white-space: nowrap;
+    /* Yazı alt alta kaymasın, biz <br> ile böleceğiz */
+}
+
+/* Zarif Patlama Sonrası Ekranı */
+.explosion-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    /* Göz yormayan, çok yumuşak bir bej/pembe geçişi */
+    background: radial-gradient(circle at center, #fff0f5 0%, #ffe4e1 100%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.explosion-screen.active {
+    pointer-events: all;
+}
+
+.final-text {
+    font-size: 1.6rem;
+    color: #c0392b;
+    /* Şık bir şarap kırmızısı */
+    font-weight: 500;
+    text-align: center;
+    padding: 2rem;
+    line-height: 1.6;
+    text-shadow: 0 2px 10px rgba(255, 255, 255, 0.8);
+    opacity: 0;
+    /* JS ile zarifçe gelecek */
+}
+
+/* Patlamada uçuşacak minik kalpler */
+.particle-heart {
+    position: fixed;
+    font-size: 1.5rem;
+    pointer-events: none;
+    z-index: 99;
+}
+
+/* ========================================== */
+/* ŞİFRE (GİRİŞ) EKRANI VE KAYAN YILDIZLAR    */
+/* ========================================== */
+#login-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+    z-index: 9999;
+    /* Her şeyin üstünde */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Kayan Yıldızlar Animasyonu */
+.stars-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-45deg);
+    /* Çapraz kaymaları için */
+    pointer-events: none;
+}
+
+.shooting-star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1), 0 0 0 8px rgba(255, 255, 255, 0.1), 0 0 20px #fff;
+    animation: shoot 3s linear infinite;
+    opacity: 0;
+}
+
+/* Yıldızın arkasındaki kuyruk */
+.shooting-star::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, #fff, transparent);
+}
+
+/* Yıldızlara rastgele pozisyon ve gecikmeler verelim */
+.shooting-star:nth-child(1) {
+    top: 20%;
+    left: 10%;
+    animation-delay: 0s;
+    animation-duration: 2.5s;
+}
+
+.shooting-star:nth-child(2) {
+    top: 60%;
+    left: 30%;
+    animation-delay: 1.2s;
+    animation-duration: 3s;
+}
+
+.shooting-star:nth-child(3) {
+    top: 40%;
+    left: 70%;
+    animation-delay: 2s;
+    animation-duration: 2s;
+}
+
+.shooting-star:nth-child(4) {
+    top: 80%;
+    left: 50%;
+    animation-delay: 0.5s;
+    animation-duration: 3.5s;
+}
+
+@keyframes shoot {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateX(600px);
+        opacity: 0;
+    }
+}
+
+/* Şık Cam Form Kutusu */
+.login-glass-box {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    z-index: 10;
+}
+
+.login-title {
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 10px;
+    color: #e6f0fa;
+}
+
+.login-desc {
+    font-size: 0.9rem;
+    color: #a0c4ff;
+    margin-bottom: 25px;
+    font-weight: 300;
+}
+
+#password-input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 15px;
+    border-radius: 10px;
+    color: white;
+    font-size: 1.2rem;
+    text-align: center;
+    letter-spacing: 2px;
+    outline: none;
+    transition: 0.3s;
+    margin-bottom: 20px;
+}
+
+#password-input:focus {
+    border-color: #a0c4ff;
+    background: rgba(0, 0, 0, 0.4);
+}
+
+#password-input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+#unlock-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(45deg, #a0c4ff, #c8b6ff);
+    border: none;
+    border-radius: 10px;
+    color: #1a1a2e;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#unlock-btn:active {
+    transform: scale(0.95);
+}
+
+#error-msg {
+    color: #ff6b81;
+    font-size: 0.85rem;
+    margin-top: 15px;
+    opacity: 0;
+    /* JS ile gösterilecek */
+    transition: 0.3s;
+}

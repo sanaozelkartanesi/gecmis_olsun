@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- Mobil için zoom engelleme ve tam ekran optimizasyonu -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Geçmiş Olsun</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Yara Bandı Favicon (Inline SVG - Ekstra dosya gerektirmez) -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩹</text></svg>">
+    <!-- GSAP Core ve ScrollTrigger Eklentisi -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+
+<body>
+    <!-- ========================================== -->
+    <!-- 0. EKRAN: ŞİFRE / GİRİŞ EKRANI (KAYAN YILDIZLAR) -->
+    <!-- ========================================== -->
+    <div id="login-screen">
+        <!-- Arka Plandaki Kayan Yıldızlar -->
+        <div class="stars-container">
+            <div class="shooting-star"></div>
+            <div class="shooting-star"></div>
+            <div class="shooting-star"></div>
+            <div class="shooting-star"></div>
+        </div>
+
+        <!-- Giriş Formu (Buzlu Cam Efektli) -->
+        <div class="login-glass-box">
+            <h2 class="login-title">Minik bir moral hediyesi 🌌</h2>
+            <p class="login-desc">Şifreyi Gir</p>
+
+            <input type="tel" id="password-input" placeholder="**********" maxlength="10">
+
+            <button id="unlock-btn">Kilidi Aç</button>
+            <p id="error-msg">Tarihi yanlış hatırlıyor olamazsın bence, tekrar dene :)</p>
+        </div>
+    </div>
+    <!-- Kar fırtınası arkada çalışacak motor -->
+    <canvas id="snowfield"></canvas>
+
+    <!-- Atmosferik Renk Katmanları (Z-Index ile araya girecekler) -->
+    <div class="frost-overlay"></div>
+    <div class="warm-overlay"></div>
+
+    <!-- Tüm kaydırma işleminin (Scroll) gerçekleşeceği ana konteyner -->
+    <div class="scroll-container">
+
+        <!-- ========================================== -->
+        <!-- 1. EKRAN: KAR TANESİ VE GİRİŞ MESAJI -->
+        <!-- ========================================== -->
+        <section class="hero-section">
+            <!-- SVG Kar Tanesi Modeli -->
+            <svg id="snowflake" viewBox="-100 -100 200 200" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="snowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#a0c4ff" />
+                        <stop offset="100%" stop-color="#c8b6ff" />
+                    </linearGradient>
+
+                    <g id="branch">
+                        <line x1="0" y1="0" x2="0" y2="-80" class="snow-path" />
+                        <line x1="0" y1="-30" x2="20" y2="-50" class="snow-path" />
+                        <line x1="0" y1="-30" x2="-20" y2="-50" class="snow-path" />
+                        <line x1="0" y1="-55" x2="15" y2="-70" class="snow-path" />
+                        <line x1="0" y1="-55" x2="-15" y2="-70" class="snow-path" />
+                        <polygon points="0,-95 8,-80 -8,-80" class="snow-crystal" />
+                    </g>
+                </defs>
+
+                <g id="snowflake-center">
+                    <circle cx="0" cy="0" r="8" class="snow-path" />
+                </g>
+
+                <use href="#branch" transform="rotate(0)" />
+                <use href="#branch" transform="rotate(60)" />
+                <use href="#branch" transform="rotate(120)" />
+                <use href="#branch" transform="rotate(180)" />
+                <use href="#branch" transform="rotate(240)" />
+                <use href="#branch" transform="rotate(300)" />
+            </svg>
+
+            <h1 id="message">Geçmiş Olsun<br><span>Kar Tanesi</span></h1>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. EKRAN: SCROLL-TELLING (HİKAYE VE FENER) -->
+        <!-- ========================================== -->
+        <section class="story-section">
+            <p class="story-text">Biliyorum, şu an her şey biraz yorucu ve gri hissettiriyor...</p>
+            <p class="story-text">Ama unutma ki en sert kar fırtınaları bile eninde sonunda diner,</p>
+            <p class="story-text">ve geriye sadece pırıl pırıl bir aydınlık kalır.</p>
+            <p class="story-text highlight">Sadece yüzünde ufak bir tebessüm yaratabilmek ve yanında olduğumu
+                hissetirmek istedim.</p>
+            <p class="story-text">Sen her şeyden daha güçlüsün ve ben hep yanındayım. 🤍</p>
+
+            <!-- Fener Öncesi Son Sözler -->
+
+            <p class="story-text highlight">Tamamen iyileşip tekrar ayağa kalkacaksın,<br>kendin için güzel bir dilek
+                tut.</p>
+
+            <!-- Spamlanabilir Dilek Feneri Butonu -->
+            <div class="lantern-wrapper" id="wish-btn">
+
+                <!-- Dokun İndikatörü -->
+                <div class="touch-indicator">
+                    <span>Dokun</span>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15.5 10V5C15.5 3.34315 14.1569 2 12.5 2C10.8431 2 9.5 3.34315 9.5 5V13.5" />
+                        <path
+                            d="M9.5 10V8.5C9.5 6.84315 8.15685 5.5 6.5 5.5C4.84315 5.5 3.5 6.84315 3.5 8.5V16C3.5 19.866 6.63401 23 10.5 23H14C17.3137 23 20 20.3137 20 17V10C20 8.34315 18.6569 7 17 7C16.1716 7 15.4216 7.33579 14.8822 7.88224" />
+                    </svg>
+                </div>
+
+                <!-- SVG Fener Modeli -->
+                <svg class="lantern-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="lanternGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stop-color="#ff9900" />
+                            <stop offset="50%" stop-color="#ff5500" />
+                            <stop offset="100%" stop-color="#cc0000" />
+                        </linearGradient>
+                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="4" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <path d="M25,20 C35,0 65,0 75,20 L90,100 C90,120 70,125 50,125 C30,125 10,120 10,100 Z"
+                        fill="url(#lanternGrad)" filter="url(#glow)" />
+                    <ellipse cx="50" cy="122" rx="25" ry="4" fill="#3a1c00" />
+                    <ellipse cx="50" cy="115" rx="12" ry="8" fill="#ffffee" filter="url(#glow)" />
+                </svg>
+
+            </div>
+        </section>
+        <!-- ========================================== -->
+        <!-- 3. EKRAN: BUZLU CAM (KAZI-KAZAN) EFEKTİ    -->
+        <!-- ========================================== -->
+        <section class="frost-glass-section">
+            <h2 class="glass-title">Buzları eritmek için parmağınla sil... ❄️</h2>
+
+            <div class="scratch-container" id="scratch-area">
+                <!-- Arkada gizli olan özel mesaj -->
+                <div class="secret-message">
+                    <p>Normalde buraya uzun süslü yazılar yazardım ama şu an ne diyeceğimi inan bilmiyorum. Sadece
+                        ameliyatını sağ salim atlattığın için mutluyum.</p>
+                </div>
+
+                <!-- Üstteki kazınabilir buzlu cam katmanı -->
+                <canvas id="frost-canvas"></canvas>
+            </div>
+        </section>
+        <!-- ========================================== -->
+        <!-- 4. EKRAN: FİNAL - KALBE BASILI TUT (NABIZ) -->
+        <!-- ========================================== -->
+        <section class="heart-section">
+            <h2 class="heart-title">
+                İstersen kalbe basılı tut...
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 10v4c0 3.3-2.7 6-6 6s-6-2.7-6-6V8c0-1.7 1.3-3 3-3s3 1.3 3 3v4" />
+                    <path d="M15 10V6c0-1.1.9-2 2-2s2 .9 2 2v4" />
+                    <path d="M19 10V8c0-1.1.9-2 2-2s2 .9 2 2v6c0 3.3-2.7 6-6 6" />
+                </svg>
+            </h2>
+
+            <div class="heart-container" id="heart-btn">
+                <svg class="heart-svg idle-beat" viewBox="0 0 32 29.6">
+                    <path
+                        d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z" />
+                </svg>
+                <!-- Yazıyı tam ortaya çiviledik -->
+                <div class="heart-warning" id="heart-text"></div>
+            </div>
+
+            <!-- Patlama Sonrası Çıkacak Zarif Kapanış Ekranı -->
+            <div class="explosion-screen" id="explosion-screen">
+                <div class="explosion-content">
+                    <p class="final-text">Buraya ne yazacağımı sorarsan söylerim,<br>şimdilik buraya yazmıyorum... 😋🤍
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </div> <!-- scroll-container BURADA KAPANIYOR -->
+    </div>
+
+    <!-- Script dosyamızı çağırıyoruz -->
+    <script src="script.js"></script>
+</body>
+
+</html>
